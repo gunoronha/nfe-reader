@@ -2,10 +2,10 @@ import { preview, prune, type XmlElement } from './element.js';
 import { NfeParseError } from './errors.js';
 import { readIbsCbsTotals } from './ibs-cbs.js';
 import { readItem } from './items.js';
+import { findBrazilianTaxId, readBrazilianTaxId } from './tax-id.js';
 import type {
   Address,
   AuthorizationProtocol,
-  BrazilianTaxId,
   GovernmentPurchase,
   IbsCbsRegimeType,
   IcmsTotals,
@@ -16,15 +16,12 @@ import type {
   TaxRegimeCode,
   Totals,
 } from './types.js';
-import { readXml, type ReadXmlOptions } from './xml.js';
+import { readXml, type ReadXmlOptions, type XmlRoot } from './xml.js';
 
 export type ParseNfeOptions = ReadXmlOptions;
 
 const TAX_REGIME_CODES: readonly TaxRegimeCode[] = ['1', '2', '3', '4'];
 const IBS_CBS_REGIME_TYPES: readonly IbsCbsRegimeType[] = ['1', '2', '3', '4'];
-/** Digits and uppercase letters: CNPJ and access keys became alphanumeric in NT 2026.004. */
-const CNPJ = /^[0-9A-Z]{14}$/;
-const CPF = /^\d{11}$/;
 const ACCESS_KEY_ID = /^NFe([0-9A-Z]{44})$/;
 const ACCESS_KEY = /^[0-9A-Z]{44}$/;
 
@@ -40,8 +37,11 @@ const ACCESS_KEY = /^[0-9A-Z]{44}$/;
  * @throws {RangeError} when `options.maxBytes` is not a positive integer.
  */
 export function parseNfe(input: string | Uint8Array, options: ParseNfeOptions = {}): Nfe {
-  const root = readXml(input, options);
+  return readNfe(readXml(input, options));
+}
 
+/** Reads an already parsed `<nfeProc>` or `<NFe>` document. */
+export function readNfe(root: XmlRoot): Nfe {
   let nfe: XmlElement | undefined;
   let protocol: XmlElement | undefined;
   if (root.name === 'nfeProc') {
@@ -131,24 +131,6 @@ function readRecipient(dest: XmlElement): Recipient {
     stateRegistration: dest.optionalText('IE'),
     address: address && readAddress(address),
   });
-}
-
-/** `<CNPJ>` or `<CPF>`, never both. */
-function findBrazilianTaxId(element: XmlElement): BrazilianTaxId | undefined {
-  if (element.has('CNPJ') && element.has('CPF')) {
-    throw element.invalid('CPF', `<${element.path.split('/').pop() ?? ''}> must have <CNPJ> or <CPF>, not both.`);
-  }
-  const cnpj = element.match('CNPJ', CNPJ, 'a CNPJ with 14 digits or uppercase letters, without punctuation');
-  if (cnpj !== undefined) return { type: 'CNPJ', value: cnpj };
-  const cpf = element.match('CPF', CPF, 'a CPF with 11 digits, without punctuation');
-  if (cpf !== undefined) return { type: 'CPF', value: cpf };
-  return undefined;
-}
-
-function readBrazilianTaxId(emit: XmlElement): BrazilianTaxId {
-  const taxId = findBrazilianTaxId(emit);
-  if (taxId === undefined) throw emit.invalid('CNPJ', 'Missing required field <CNPJ> or <CPF> in <emit>.');
-  return taxId;
 }
 
 function readRecipientTaxId(dest: XmlElement): RecipientTaxId | undefined {

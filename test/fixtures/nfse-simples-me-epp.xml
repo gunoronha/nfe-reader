@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SYNTHETIC FIXTURE. Every company, number and value here is fictitious, the rates, the
+  CST/cClassTrib pair and the NBS code are illustrative, and the signature is fake.
+  NFS-e Nacional, leiaute 1.02 (Anexo I v1.02 / XSD v1.02). Provider in the Simples Nacional as
+  ME/EPP (opSimpNac=3), issuing its own note (tpEmit=1): prest has no xNome, the name is in emit.
+  IBS/CBS declared in the DPS and calculated by the national system in infNFSe/IBSCBS.
+-->
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.02">
+  <infNFSe Id="NFS355030822987654320001980000000000123270200001AB127">
+    <xLocEmi>São Paulo</xLocEmi>
+    <xLocPrestacao>São Paulo</xLocPrestacao>
+    <nNFSe>123</nNFSe>
+    <cLocIncid>3550308</cLocIncid>
+    <xLocIncid>São Paulo</xLocIncid>
+    <xTribNac>Análise e desenvolvimento de sistemas.</xTribNac>
+    <verAplic>FIXTURE-1.0</verAplic>
+    <ambGer>2</ambGer>
+    <verCalcIBSCBS>FIXTURE-1.0</verCalcIBSCBS>
+    <tpEmis>1</tpEmis>
+    <procEmi>2</procEmi>
+    <cStat>100</cStat>
+    <dhProc>2027-02-10T10:00:00-03:00</dhProc>
+    <nDFSe>456</nDFSe>
+    <emit>
+      <CNPJ>98765432000198</CNPJ>
+      <xNome>ESTUDIO FICTICIO DE SOFTWARE LTDA</xNome>
+      <enderNac>
+        <xLgr>RUA DE EXEMPLO</xLgr>
+        <nro>10</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>3550308</cMun>
+        <UF>SP</UF>
+        <CEP>01000000</CEP>
+      </enderNac>
+    </emit>
+    <valores>
+      <vLiq>2000.00</vLiq>
+    </valores>
+    <IBSCBS>
+      <cLocalidadeIncid>3550308</cLocalidadeIncid>
+      <xLocalidadeIncid>São Paulo</xLocalidadeIncid>
+      <valores>
+        <vBC>2000.00</vBC>
+        <uf>
+          <pIBSUF>0.05</pIBSUF>
+          <pAliqEfetUF>0.05</pAliqEfetUF>
+        </uf>
+        <mun>
+          <pIBSMun>0.05</pIBSMun>
+          <pAliqEfetMun>0.05</pAliqEfetMun>
+        </mun>
+        <fed>
+          <pCBS>8.80</pCBS>
+          <pAliqEfetCBS>8.80</pAliqEfetCBS>
+        </fed>
+      </valores>
+      <totCIBS>
+        <vTotNF>2178.00</vTotNF>
+        <gIBS>
+          <vIBSTot>2.00</vIBSTot>
+          <gIBSUFTot>
+            <vIBSUF>1.00</vIBSUF>
+          </gIBSUFTot>
+          <gIBSMunTot>
+            <vIBSMun>1.00</vIBSMun>
+          </gIBSMunTot>
+        </gIBS>
+        <gCBS>
+          <vCBS>176.00</vCBS>
+        </gCBS>
+      </totCIBS>
+    </IBSCBS>
+    <DPS versao="1.02">
+      <infDPS Id="DPS355030829876543200019800001000000000000045">
+        <tpAmb>2</tpAmb>
+        <dhEmi>2027-02-10T09:55:00-03:00</dhEmi>
+        <verAplic>FIXTURE-1.0</verAplic>
+        <serie>1</serie>
+        <nDPS>45</nDPS>
+        <dCompet>2027-02-10</dCompet>
+        <tpEmit>1</tpEmit>
+        <finNFSe>0</finNFSe>
+        <cLocEmi>3550308</cLocEmi>
+        <prest>
+          <CNPJ>98765432000198</CNPJ>
+          <IM>12345678</IM>
+          <regTrib>
+            <opSimpNac>3</opSimpNac>
+            <regApTribSN>1</regApTribSN>
+            <regEspTrib>0</regEspTrib>
+          </regTrib>
+        </prest>
+        <toma>
+          <CNPJ>12345678000195</CNPJ>
+          <xNome>COMPRADOR FICTICIO LTDA</xNome>
+          <end>
+            <endNac>
+              <cMun>3550308</cMun>
+              <CEP>01000000</CEP>
+            </endNac>
+            <xLgr>AVENIDA FICTICIA</xLgr>
+            <nro>200</nro>
+            <xBairro>BAIRRO DE TESTE</xBairro>
+          </end>
+        </toma>
+        <indDest>0</indDest>
+        <serv>
+          <locPrest>
+            <cLocPrestacao>3550308</cLocPrestacao>
+          </locPrest>
+          <cServ>
+            <cTribNac>010101</cTribNac>
+            <cNBS>115013000</cNBS>
+            <xDescServ>DESENVOLVIMENTO DE SOFTWARE SOB ENCOMENDA (SERVIÇO FICTÍCIO)</xDescServ>
+          </cServ>
+        </serv>
+        <valores>
+          <vServPrest>
+            <vServ>2000.00</vServ>
+          </vServPrest>
+          <trib>
+            <tribMun>
+              <tribISSQN>1</tribISSQN>
+              <tpRetISSQN>1</tpRetISSQN>
+            </tribMun>
+            <totTrib>
+              <pTotTribSN>6.00</pTotTribSN>
+            </totTrib>
+          </trib>
+        </valores>
+        <IBSCBS>
+          <indFinal>0</indFinal>
+          <valores>
+            <trib>
+              <CST>000</CST>
+              <cClassTrib>000001</cClassTrib>
+            </trib>
+          </valores>
+        </IBSCBS>
+      </infDPS>
+    </DPS>
+  </infNFSe>
+  <Signature xmlns="http://www.w3.org/2000/09/xmldsig#">
+    <SignedInfo>
+      <CanonicalizationMethod Algorithm="http://www.w3.org/TR/2001/REC-xml-c14n-20010315"/>
+      <SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
+      <Reference URI="#NFS355030822987654320001980000000000123270200001AB127">
+        <DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"/>
+        <DigestValue>RkFLRS1ESUdFU1Q=</DigestValue>
+      </Reference>
+    </SignedInfo>
+    <SignatureValue>RkFLRS1TSUdOQVRVUkU=</SignatureValue>
+  </Signature>
+</NFSe>

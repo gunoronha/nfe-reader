@@ -4,9 +4,10 @@
 [![CI](https://github.com/gunoronha/nfe-reader/actions/workflows/ci.yml/badge.svg)](https://github.com/gunoronha/nfe-reader/actions/workflows/ci.yml)
 [![license](https://img.shields.io/npm/l/nfe-reader)](LICENSE)
 
-**Read Brazilian NF-e (modelo 55) XML into a typed object, including the IBS/CBS fields of the tax reform.**
+**Read Brazilian NF-e (modelo 55) and NFS-e Nacional XML into typed objects, including the IBS/CBS fields of the tax reform.**
 
-`nfe-reader` is one function: give it the XML of an NF-e and get back a plain, fully typed object.
+`nfe-reader` is a small set of functions: give it the XML of an NF-e (goods) or of an NFS-e Nacional
+(services) and get back a plain, fully typed object.
 It runs in the browser and in Node.js, never loses a cent (money stays as the exact decimal string
 from the XML), and treats every file as untrusted input.
 
@@ -103,6 +104,26 @@ A Simples Nacional issuer without the regular regime reports IBS/CBS in `<gTribS
 `<gIBSCBS>`: read it from `item.taxes.ibsCbs.simplesNacional` and `totals.ibsCbs.simplesNacional`.
 This library only reads the document. It does not decide who is entitled to which credit.
 
+### Services: NFS-e Nacional
+
+```ts
+import { parseDocument, parseNfse } from 'nfe-reader';
+
+const nfse = parseNfse(xml); // root <NFSe>, namespace http://www.sped.fazenda.gov.br/nfse
+
+nfse.provider.simplesNacionalStatus;   // '3' -> <opSimpNac>: Simples Nacional ME/EPP
+nfse.provider.ibsCbsSimplesAssessment; // <regApIBSCBSSN>: undefined until it reaches production (below)
+nfse.ibsCbs?.calculated?.cbs?.amount;  // '176.00' -> <totCIBS><gCBS><vCBS>, calculated by the national system
+
+// Don't know which one a file is? parseDocument reads both:
+const doc = parseDocument(bytes);      // { kind: 'nfe', nfe } | { kind: 'nfse', nfse }
+```
+
+Unlike the NF-e, the NFS-e in production (leiaute 1.02) **does not say yet whether a Simples Nacional
+provider opted for the regular IBS/CBS regime**. NT SE/CGNFS-e 009 announces `<regApIBSCBSSN>` for
+that; it is not in the 1.02 XSD, so `ibsCbsSimplesAssessment` is read when present and is absent
+today.
+
 ### Money
 
 Decimal strings keep the exact value. Convert them with a decimal library, or to integer cents for
@@ -119,15 +140,18 @@ toCents(nfe.totals.icms.invoiceTotal); // 125000n
 
 ## API
 
-### `parseNfe(input, options?)`
+### `parseNfe(input, options?)`, `parseNfse(input, options?)`, `parseDocument(input, options?)`
 
 | Parameter | Type | |
 |-----------|------|--|
 | `input` | `string \| Uint8Array` | The XML. Bytes must be UTF-8 (the NF-e encoding). |
 | `options.maxBytes` | `number` | Reject larger inputs. Default `DEFAULT_MAX_BYTES` (1 MiB). |
 
-It accepts `<nfeProc>` (NF-e plus authorization protocol, the file you usually receive) or a bare
-`<NFe>`. It returns an [`Nfe`](src/types.ts) and throws `NfeParseError` otherwise.
+`parseNfe` accepts `<nfeProc>` (NF-e plus authorization protocol, the file you usually receive) or a
+bare `<NFe>` and returns an [`Nfe`](src/types.ts). `parseNfse` accepts `<NFSe>` (NFS-e Nacional) and
+returns an [`Nfse`](src/nfse-types.ts). `parseDocument` accepts either and returns
+`{ kind: 'nfe', nfe }` or `{ kind: 'nfse', nfse }`, parsing the XML once. All three throw
+`NfeParseError`.
 
 ### `NfeParseError`
 
@@ -137,9 +161,11 @@ It accepts `<nfeProc>` (NF-e plus authorization protocol, the file you usually r
 | `INVALID_ENCODING` | Bytes that are not valid UTF-8, or a declared encoding other than UTF-8. |
 | `DOCTYPE_NOT_ALLOWED` | A `<!DOCTYPE>` or `<!ENTITY>` declaration. An NF-e never has one. |
 | `INVALID_XML` | Not well-formed XML (the message gives line and column). |
-| `NOT_NFE` | Well-formed XML, but not `<nfeProc>` / `<NFe>`. |
+| `NOT_NFE` | Well-formed XML, but not `<nfeProc>` / `<NFe>` (`parseNfe`). |
+| `NOT_NFSE` | Well-formed XML, but not `<NFSe>` (`parseNfse`). |
+| `UNSUPPORTED_DOCUMENT` | Neither an NF-e nor an NFS-e Nacional (`parseDocument`). |
 | `UNSUPPORTED_MODEL` | `<mod>` is not `55` (e.g. an NFC-e). |
-| `INVALID_NFE` | A required field is missing, repeated or malformed. `error.path` points at it, e.g. `NFe/infNFe/det[2]/prod/vProd`. |
+| `INVALID_NFE` | A required field is missing, repeated or malformed (NF-e or NFS-e). `error.path` points at it, e.g. `NFe/infNFe/det[2]/prod/vProd`. |
 
 Error messages quote at most 40 characters of the offending value.
 
@@ -195,6 +221,8 @@ as published on 22 December 2026:
 | **NT 2024.001 v1.20** | `CRT` values 1 to 4 |
 | **NT 2026.004 v1.01** | CNPJ and access key are alphanumeric |
 | **MOC 7.0**, Anexo I and Visão Geral | Base layout 4.00 (`ide`, `emit`, `dest`, `det`, `ICMSTot`), `nfeProc` and `protNFe` |
+| **NFS-e Nacional, Anexo I v1.02** (2026-12-10) and **XSD v1.02** (2026-12-08), [gov.br/nfse](https://www.gov.br/nfse/pt-br/biblioteca/documentacao-tecnica/documentacao-atual) | Every NFS-e tag: `infNFSe`, `emit`, `valores`, `IBSCBS` (calculated), `DPS/infDPS` (`prest/regTrib`, `toma`, `serv`, `IBSCBS` declared) |
+| **NT SE/CGNFS-e 009 v1.02** (2026-10-23) | `regApIBSCBSSN` and `opSimpNac` = 4, announced but not in the 1.02 XSD |
 
 **Not confirmed:**
 
@@ -202,10 +230,16 @@ as published on 22 December 2026:
   the NT tables and reads tags by name, not by position, and it does not validate against the XSD.
 - The format of `competApur` (7 characters) is passed through unchanged; its exact pattern was not
   checked.
+- When NT SE/CGNFS-e 009's Simples Nacional fields (`regApIBSCBSSN`, `cAtvSN`, `vReceitaBrutaSN`) reach
+  production: their implementation date could not be read from the NT.
 
 ## Limitations
 
-- **NF-e modelo 55 only.** NFC-e (65), NFS-e, CT-e and events (cancellation, CC-e...) are out of scope.
+- **NF-e modelo 55 and NFS-e Nacional only.** NFC-e (65), municipal NFS-e layouts (ABRASF and others), CT-e
+  and events (cancellation, CC-e...) are out of scope.
+- **NFS-e:** reads identification, issuer, provider (with its Simples Nacional status), taker, service
+  codes, amounts and both IBS/CBS groups. Not read: intermediary, foreign trade, events, construction
+  and real estate groups, deductions (`vAjusteBC`), withholdings in detail.
 - **Reading only.** No XSD validation, no signature check, no SEFAZ queries, no emission.
 - **Not every field.** Out for now: monophasic details (only the item totals), the value lists of
   codes such as `cClassTrib` and `cCredPres` (codes come back as written), ICMS details beyond

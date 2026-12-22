@@ -1,4 +1,21 @@
 export { NfeParseError, type NfeParseErrorCode } from './errors.js';
+export { parseDocument, type FiscalDocument } from './document.js';
+export { parseNfse } from './nfse.js';
+export type {
+  IbsCbsSimplesAssessment,
+  Nfse,
+  NfseAmounts,
+  NfseIbsCbs,
+  NfseIbsCbsCalculated,
+  NfseIbsCbsDeclared,
+  NfseIssuer,
+  NfsePartyTaxId,
+  NfseProvider,
+  NfseRate,
+  NfseService,
+  NfseTaker,
+  SimplesNacionalStatus,
+} from './nfse-types.js';
 export { parseNfe, type ParseNfeOptions } from './parse.js';
 export type {
   Address,
