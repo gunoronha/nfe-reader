@@ -45,7 +45,7 @@ travels in the supplier's own NF-e (`<tpRegimeIBSCBS>`). The public CNPJ data do
 
 - **Typed.** Every field has an English name and JSDoc that cites the original tag (`taxRegimeCode` → `<CRT>`).
 - **Browser and Node.** No Node.js APIs in the library. Files never have to leave the user's machine.
-- **Reform-ready.** Reads `<IBSCBS>` per item, `<IBSCBSTot>`, `<vNFTot>`, `<tpRegimeIBSCBS>`, `<cAtivSN>` and `<gTribSN>`.
+- **Reform-ready.** Reads `<IBSCBS>` per item (including presumed credit and credit reversal), `<IBSCBSTot>`, `<vNFTot>`, `<tpRegimeIBSCBS>`, `<cAtivSN>`, `<gTribSN>` and the Imposto Seletivo (`<IS>`, `<ISTot>`).
 - **Exact money.** Values, rates and quantities are strings such as `"1250.00"`, never `number`.
 - **Safe on untrusted input.** Size limit, no DTD (no entity expansion, no XXE) and clear errors for anything that is not a well-formed NF-e.
 
@@ -146,12 +146,14 @@ Error messages quote at most 40 characters of the offending value.
 | `accessKey`, `layoutVersion` | `<infNFe Id>` (without `NFe`), `<infNFe versao>` |
 | `model`, `series`, `number`, `issuedAt` | `<ide>`: `mod`, `serie`, `nNF`, `dhEmi` |
 | `operationNature`, `operationType`, `purpose`, `environment` | `<ide>`: `natOp`, `tpNF`, `finNFe`, `tpAmb` |
+| `governmentPurchase` | `<ide><gCompraGov>`: `tpEnteGov`, `pRedutor`, `tpOperGov`, `refDFeAnt` |
 | `issuer` | `<emit>`: `CNPJ`/`CPF`, `xNome`, `xFant`, `IE`, `enderEmit` (`cMun`, `xMun`, `UF`), `CRT`, `tpRegimeIBSCBS` |
 | `recipient` | `<dest>`: `CNPJ`/`CPF`/`idEstrangeiro`, `xNome`, `IE`, `enderDest` |
 | `items[]` | `<det>`: `nItem`, `prod` (`cProd`, `xProd`, `NCM`, `CFOP`, `uCom`, `qCom`, `vUnCom`, `vProd`, `vFrete`, `vSeg`, `vDesc`, `vOutro`, `cAtivSN`) |
-| `items[].taxes` | `<imposto>`: `ICMS`, `IPI`, `PIS`, `COFINS` (main fields) and `IBSCBS` |
-| `items[].taxes.ibsCbs` | `CST`, `cClassTrib`, `indDoacao`, the calculation group (`gIBSCBS` / `gIBSCBSMono` / `gTransfCred` / `gAjusteCompet`) and `gTribSN` |
-| `totals` | `<total>`: `ICMSTot`, `IBSCBSTot` (`vBCIBSCBS`, `gIBS`, `gCBS`, `gMono`, `gEstornoCred`, `gTribSN`) and `vNFTot` |
+| `items[].taxes` | `<imposto>`: `ICMS`, `IPI`, `PIS`, `COFINS` (main fields), `IS` and `IBSCBS` |
+| `items[].taxes.selectiveTax` | `<IS>`: `CSTIS`, `cClassTribIS` and `gIS` (`vBCIS`, `pIS`, `adRemIS`, `uTrib`, `qTrib`, `vIS`, `gInfAlcool`, `gRed`, `gTribRegular`); the earlier layout without `gIS` is read too |
+| `items[].taxes.ibsCbs` | `CST`, `cClassTrib`, `indDoacao`, the calculation group (`gIBSCBS`, with `gTribRegular` and `gTribCompraGov` / `gIBSCBSMono` / `gTransfCred` / `gAjusteCompet`), `gTribSN`, `gEstornoCred` and the presumed credit (`gCredPresOper` / `gCredPresIBSZFM`) |
+| `totals` | `<total>`: `ICMSTot`, `ISTot`, `IBSCBSTot` (`vBCIBSCBS`, `gIBS`, `gCBS`, `gMono`, `gEstornoCred`, `gTribSN`) and `vNFTot` |
 | `protocol` | `<protNFe><infProt>`: `chNFe`, `dhRecbto`, `nProt`, `cStat`, `xMotivo` |
 
 Optional tags come back as `undefined` (the property is omitted). Fields that later versions of the
@@ -183,7 +185,8 @@ as published on 22 December 2026:
 
 | Document | Used for |
 |----------|----------|
-| **NT 2025.002-RTC v1.61** (published 2026-12-09) | `IBSCBS` (group UB), `IBSCBSTot` (group W03), `vNFTot` |
+| **NT 2025.002-RTC v1.61** (published 2026-12-09) | `IBSCBS` (group UB), `IBSCBSTot` (group W03), `vNFTot`, `gCompraGov` (BB01) |
+| **NT 2026.013-RTC v1.00** (published 2026-12-18, production 2027-02-02) | Imposto Seletivo: `IS` / `gIS` (UB01 to UB11f), `ISTot` |
 | **NT 2026.005 v1.01** (published 2026-12-02, production 2026-12-14) | `tpRegimeIBSCBS` (C21a), `cAtivSN` (I17d), `gTribSN` (UB115a, W59h) |
 | **NT 2024.001 v1.20** | `CRT` values 1 to 4 |
 | **NT 2026.004 v1.01** | CNPJ and access key are alphanumeric |
@@ -193,8 +196,6 @@ as published on 22 December 2026:
 
 - The XSD schema package (PL) that implements NT 2025.002 v1.61 was not checked. The parser follows
   the NT tables and reads tags by name, not by position, and it does not validate against the XSD.
-- NT 2026.013 (Imposto Seletivo, published 2026-12-18) was not reviewed. The IS groups are not
-  parsed yet.
 - The format of `competApur` (7 characters) is passed through unchanged; its exact pattern was not
   checked.
 
@@ -202,11 +203,10 @@ as published on 22 December 2026:
 
 - **NF-e modelo 55 only.** NFC-e (65), NFS-e, CT-e and events (cancellation, CC-e...) are out of scope.
 - **Reading only.** No XSD validation, no signature check, no SEFAZ queries, no emission.
-- **Not every field.** Out for now: Imposto Seletivo (`IS`, `ISTot`), presumed credit groups
-  (`gCredPresOper`, `gCredPresIBSZFM`), item credit reversal (`gEstornoCred`), government purchases
-  (`gTribCompraGov`, `gCompraGov`), monophasic details (only the item totals), ICMS details beyond
+- **Not every field.** Out for now: monophasic details (only the item totals), the value lists of
+  codes such as `cClassTrib` and `cCredPres` (codes come back as written), ICMS details beyond
   base/rate/amount/ST/Simples credit, transport, payment, additional info, references (`NFref`,
-  `DFeReferenciado`) and the remaining `<ide>` fields.
+  `DFeReferenciado`, `gPagAntecipado`) and the remaining `<ide>` fields.
 - **UTF-8 only**, as required for NF-e.
 - **CDATA** content goes through the same entity decoding as normal text. NF-e files do not use CDATA
   in the fields read here.

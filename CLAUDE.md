@@ -25,6 +25,7 @@ src/
   parse.ts       # parseNfe: root, ide, emit, dest, totals, protocol
   items.ts       # det → Item (prod, ICMS, IPI, PIS, COFINS)
   ibs-cbs.ts     # IBSCBS (UB12) and IBSCBSTot (W34)
+  selective-tax.ts # IS (UB01): Imposto Seletivo, NT 2026.013 layout and the earlier one
 test/fixtures/   # SYNTHETIC NF-e files (fictitious data) used by the tests
 ```
 

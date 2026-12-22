@@ -6,6 +6,7 @@ import type {
   Address,
   AuthorizationProtocol,
   BrazilianTaxId,
+  GovernmentPurchase,
   IbsCbsRegimeType,
   IcmsTotals,
   Issuer,
@@ -25,6 +26,7 @@ const IBS_CBS_REGIME_TYPES: readonly IbsCbsRegimeType[] = ['1', '2', '3', '4'];
 const CNPJ = /^[0-9A-Z]{14}$/;
 const CPF = /^\d{11}$/;
 const ACCESS_KEY_ID = /^NFe([0-9A-Z]{44})$/;
+const ACCESS_KEY = /^[0-9A-Z]{44}$/;
 
 /**
  * Reads an NF-e (modelo 55) XML into a typed object.
@@ -71,6 +73,7 @@ export function parseNfe(input: string | Uint8Array, options: ParseNfeOptions = 
   const items = infNFe.children('det');
   if (items.length === 0) throw infNFe.invalid('det', 'An NF-e must have at least one <det> item.');
   const recipient = infNFe.child('dest');
+  const governmentPurchase = ide.child('gCompraGov');
 
   return prune({
     accessKey,
@@ -83,12 +86,29 @@ export function parseNfe(input: string | Uint8Array, options: ParseNfeOptions = 
     operationType: ide.requireOneOf('tpNF', ['0', '1']),
     purpose: ide.requireText('finNFe'),
     environment: ide.requireOneOf('tpAmb', ['1', '2']),
+    governmentPurchase: governmentPurchase && readGovernmentPurchase(governmentPurchase),
     issuer: readIssuer(infNFe.requireChild('emit')),
     recipient: recipient && readRecipient(recipient),
     items: items.map(readItem),
     totals: readTotals(infNFe.requireChild('total')),
     protocol: protocol && readProtocol(protocol.requireChild('infProt'), accessKey),
   });
+}
+
+/** `<ide><gCompraGov>` (BB01). */
+function readGovernmentPurchase(group: XmlElement): GovernmentPurchase {
+  const previousDocumentKeys = group.texts('refDFeAnt');
+  for (const key of previousDocumentKeys) {
+    if (!ACCESS_KEY.test(key)) {
+      throw group.invalid('refDFeAnt', `<refDFeAnt> must be a 44-character access key, found ${preview(key)}.`);
+    }
+  }
+  return {
+    entityType: group.requireMatch('tpEnteGov', /^\d$/, 'a 1-digit code'),
+    rateReduction: group.requireDecimal('pRedutor'),
+    operationType: group.requireMatch('tpOperGov', /^\d$/, 'a 1-digit code'),
+    previousDocumentKeys,
+  };
 }
 
 function readIssuer(emit: XmlElement): Issuer {
@@ -150,6 +170,7 @@ function readTotals(total: XmlElement): Totals {
   const ibsCbs = total.child('IBSCBSTot');
   return prune({
     icms: readIcmsTotals(total.requireChild('ICMSTot')),
+    selectiveTax: total.child('ISTot')?.requireDecimal('vIS'),
     ibsCbs: ibsCbs && readIbsCbsTotals(ibsCbs),
     totalWithIbsCbsIs: total.decimal('vNFTot'),
   });

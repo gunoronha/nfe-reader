@@ -202,6 +202,13 @@ describe('XmlElement', () => {
     expect(root.children('missing')).toEqual([]);
   });
 
+  it('lists repeated text fields as an array', () => {
+    expect(root.texts('twice')).toEqual(['a', 'b']);
+    expect(root.texts('one')).toEqual(['1']);
+    expect(root.texts('missing')).toEqual([]);
+    expectCode(() => root.texts('group'), 'INVALID_NFE');
+  });
+
   it('rejects text where groups are expected', () => {
     expectCode(() => root.children('one'), 'INVALID_NFE');
     expectCode(() => root.child('one'), 'INVALID_NFE');

@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - Unreleased
+
+### Added
+
+- Imposto Seletivo: item `IS` in the NT 2026.013-RTC v1.00 layout (`gIS`, with `gInfAlcool`, `gRed`
+  and `gTribRegular`) and in the earlier NT 2025.002 layout, plus the `ISTot` total
+  (`item.taxes.selectiveTax`, `totals.selectiveTax`).
+- IBS/CBS item groups: presumed credit (`gCredPresOper`, `gCredPresIBSZFM`), credit reversal
+  (`gEstornoCred`) and government purchase composition (`gTribCompraGov`).
+- Government purchase identification (`ide/gCompraGov`, `nfe.governmentPurchase`).
+
 ## [0.1.0] - Unreleased
 
 ### Added

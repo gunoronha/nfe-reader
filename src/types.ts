@@ -57,6 +57,8 @@ export interface Nfe {
   purpose: string;
   /** `<ide><tpAmb>`: `1` = production, `2` = homologation (test, no fiscal value). */
   environment: '1' | '2';
+  /** `<ide><gCompraGov>` (BB01, NT 2025.002-RTC): the NF-e is a purchase by a government entity. */
+  governmentPurchase?: GovernmentPurchase;
   issuer: Issuer;
   /** `<dest>`. Absent when the NF-e has no recipient group. */
   recipient?: Recipient;
@@ -65,6 +67,18 @@ export interface Nfe {
   totals: Totals;
   /** `<protNFe><infProt>`: present only when the root is `<nfeProc>`. */
   protocol?: AuthorizationProtocol;
+}
+
+/** `<gCompraGov>` (BB01). Codes are kept as written; the NT lists their meanings. */
+export interface GovernmentPurchase {
+  /** `<tpEnteGov>` (BB02): 1=União, 2=Estado, 3=Distrito Federal, 4=Município, 5=Consórcio Público, 6=Comitê Gestor do IBS. */
+  entityType: string;
+  /** `<pRedutor>` (BB03): rate reduction for government purchases, in percent. */
+  rateReduction: Decimal;
+  /** `<tpOperGov>` (BB04): 1 to 4, how supply and payment relate in time. */
+  operationType: string;
+  /** `<refDFeAnt>` (BB05, up to 99): access keys of the earlier documents of the same purchase. */
+  previousDocumentKeys: string[];
 }
 
 /** `<enderEmit>` / `<enderDest>`, reduced to the location fields. */
@@ -151,8 +165,67 @@ export interface ItemTaxes {
   pis?: PisCofins;
   /** `<COFINS>`. */
   cofins?: PisCofins;
+  /** `<IS>` (UB01): Imposto Seletivo (selective tax). */
+  selectiveTax?: SelectiveTax;
   /** `<IBSCBS>` (UB12, NT 2025.002-RTC). */
   ibsCbs?: IbsCbs;
+}
+
+/**
+ * `<IS>` (UB01): Imposto Seletivo, the excise tax on goods harmful to health or the environment.
+ * Follows NT 2026.013-RTC v1.00, which moved the calculation into `<gIS>`; documents in the earlier
+ * NT 2025.002 layout (fields directly under `<IS>`) are read the same way.
+ */
+export interface SelectiveTax {
+  /** `<CSTIS>` (UB02): tax situation code, 3 digits. */
+  cst: string;
+  /** `<cClassTribIS>` (UB03): tax classification code, 6 digits. */
+  classificationCode: string;
+  /** `<gIS>` (UB04): the calculation. Absent when the classification needs none. */
+  calculation?: SelectiveTaxCalculation;
+}
+
+/** `<gIS>` (UB04). */
+export interface SelectiveTaxCalculation {
+  /** `<vBCIS>` (UB05): tax base. */
+  baseAmount: Decimal;
+  /** `<pIS>` (UB06): ad valorem rate, in percent. */
+  rate: Decimal;
+  /** `<adRemIS>` (UB07): specific rate per unit (cigarettes). */
+  specificRate?: Decimal;
+  /** `<uTrib>` (UB09): taxable unit for the specific rate. */
+  unit?: string;
+  /** `<qTrib>` (UB10): taxable quantity for the specific rate. */
+  quantity?: Decimal;
+  /** `<vIS>` (UB11): selective tax amount. */
+  amount: Decimal;
+  /** `<gInfAlcool>` (UB05a, NT 2026.013): alcoholic beverages. */
+  alcohol?: {
+    /** `<pAlcool>` (UB05b): alcohol content, in percent (e.g. `"13.0"`). */
+    content: Decimal;
+    /** `<vTotalAlcoolFornecido>` (UB05c): litres of alcohol supplied in the previous calendar year (small producers). */
+    previousYearVolume?: Decimal;
+  };
+  /** `<gRed>` (UB10a, NT 2026.013): reduction of the ad valorem rate. */
+  rateReduction?: {
+    /** `<pRedAliqIS>`: reduction, in percent. */
+    reductionRate: Decimal;
+    /** `<pAliqEfetIS>`: effective rate applied to the base, in percent. */
+    effectiveRate: Decimal;
+  };
+  /** `<gTribRegular>` (UB11a, NT 2026.013): what the regular taxation would be. */
+  regularTaxation?: {
+    /** `<CSTRegIS>`. */
+    cst: string;
+    /** `<cClassTribRegIS>`. */
+    classificationCode: string;
+    /** `<pAliqEfetRegIS>`. */
+    effectiveRate: Decimal;
+    /** `<adRemRegIS>`. */
+    specificRate?: Decimal;
+    /** `<vTribRegIS>`. */
+    amount: Decimal;
+  };
 }
 
 /** `<ICMS>`: the single taxation group inside it (`ICMS00`, `ICMS40`, `ICMSSN102`...). */
@@ -224,6 +297,59 @@ export interface IbsCbs {
   calculation?: IbsCbsCalculation;
   /** `<gTribSN>` (UB115a, NT 2026.005): IBS/CBS of a Simples Nacional issuer without the regular regime. */
   simplesNacional?: IbsCbsSimplesNacional;
+  /** `<gEstornoCred>` (UB116): credit reversal (estorno), e.g. for goods lost, stolen or perished. */
+  creditReversal?: IbsCbsCreditReversal;
+  /** The presumed credit group (choice UB119): `<gCredPresOper>` or `<gCredPresIBSZFM>`. Discriminated by `kind`. */
+  presumedCredit?: IbsCbsPresumedCredit;
+}
+
+/** `<gEstornoCred>` (UB116). */
+export interface IbsCbsCreditReversal {
+  /** `<vIBSEstCred>` (UB117). */
+  ibsAmount: Decimal;
+  /** `<vCBSEstCred>` (UB118). */
+  cbsAmount: Decimal;
+  /** `<dPerda>` (UB118a): date of the loss, `AAAA-MM-DD`. */
+  lossDate?: string;
+}
+
+/** The UB119 choice. */
+export type IbsCbsPresumedCredit = IbsCbsOperationPresumedCredit | IbsCbsFreeTradeZonePresumedCredit;
+
+/** `<gCredPresOper>` (UB120): presumed credit of the operation. */
+export interface IbsCbsOperationPresumedCredit {
+  kind: 'operation';
+  /** `<vBCCredPres>` (UB121): base of the presumed credit. */
+  baseAmount: Decimal;
+  /** `<cCredPres>` (UB122): presumed credit classification code (table cCredPres). */
+  code: string;
+  /** `<xDecPag>` (UB122a): statement of payment to the supplier. */
+  paymentStatement?: string;
+  /** `<gIBSCredPres>` (UB123). */
+  ibs?: PresumedCreditShare;
+  /** `<gCBSCredPres>` (UB127). */
+  cbs?: PresumedCreditShare;
+}
+
+/** `<gIBSCredPres>` / `<gCBSCredPres>`: exactly one of `amount` and `suspendedAmount` is present. */
+export interface PresumedCreditShare {
+  /** `<pCredPres>`: rate, in percent. */
+  rate: Decimal;
+  /** `<vCredPres>`: presumed credit. */
+  amount?: Decimal;
+  /** `<vCredPresCondSus>`: presumed credit under a suspensive condition. */
+  suspendedAmount?: Decimal;
+}
+
+/** `<gCredPresIBSZFM>` (UB131): IBS presumed credit in the Zona Franca de Manaus. */
+export interface IbsCbsFreeTradeZonePresumedCredit {
+  kind: 'freeTradeZone';
+  /** `<competApur>` (UB132): reference period (year and month, 7 characters), as written. */
+  period: string;
+  /** `<tpCredPresIBSZFM>` (UB133): 0 to 4, the class of goods (art. 450 § 1º LC 214/2025). */
+  classification: string;
+  /** `<vCredPresIBSZFM>` (UB134). */
+  amount: Decimal;
 }
 
 /** The UB14k choice: exactly one of these groups. */
@@ -255,6 +381,24 @@ export interface IbsCbsStandard {
   cbs: IbsCbsShare;
   /** `<gTribRegular>` (UB68): what the regular taxation would be. */
   regularTaxation?: IbsCbsRegularTaxation;
+  /** `<gTribCompraGov>` (UB82a): composition of the IBS/CBS amounts in a government purchase. */
+  governmentPurchase?: IbsCbsGovernmentPurchase;
+}
+
+/** `<gTribCompraGov>` (UB82a). */
+export interface IbsCbsGovernmentPurchase {
+  /** `<pAliqIBSUF>`. */
+  ibsStateRate: Decimal;
+  /** `<vTribIBSUF>`. */
+  ibsStateAmount: Decimal;
+  /** `<pAliqIBSMun>`. */
+  ibsMunicipalRate: Decimal;
+  /** `<vTribIBSMun>`. */
+  ibsMunicipalAmount: Decimal;
+  /** `<pAliqCBS>`. */
+  cbsRate: Decimal;
+  /** `<vTribCBS>`. */
+  cbsAmount: Decimal;
 }
 
 /** `<gIBSUF>`, `<gIBSMun>` or `<gCBS>`. */
@@ -349,6 +493,8 @@ export interface IbsCbsSimplesNacional {
 export interface Totals {
   /** `<ICMSTot>`. */
   icms: IcmsTotals;
+  /** `<ISTot><vIS>` (W31, W33): total Imposto Seletivo. */
+  selectiveTax?: Decimal;
   /** `<IBSCBSTot>` (W34). */
   ibsCbs?: IbsCbsTotals;
   /** `<vNFTot>` (W60): NF-e total including IBS, CBS and IS. */

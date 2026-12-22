@@ -112,6 +112,91 @@ describe('readIbsCbs (<IBSCBS>, UB12)', () => {
     expect(result.simplesNacional).toEqual({ cbs: { rate: '3.9500', amount: '19.75' } });
   });
 
+  it('reads the government purchase composition (gTribCompraGov)', () => {
+    const gov =
+      '<gTribCompraGov><pAliqIBSUF>0.1000</pAliqIBSUF><vTribIBSUF>1.00</vTribIBSUF>' +
+      '<pAliqIBSMun>0.0000</pAliqIBSMun><vTribIBSMun>0.00</vTribIBSMun>' +
+      '<pAliqCBS>0.9000</pAliqCBS><vTribCBS>9.00</vTribCBS></gTribCompraGov>';
+    const result = ibsCbs(head + standard().replace('</gIBSCBS>', `${gov}</gIBSCBS>`));
+
+    expect(result.calculation).toMatchObject({
+      governmentPurchase: {
+        ibsStateRate: '0.1000',
+        ibsStateAmount: '1.00',
+        ibsMunicipalRate: '0.0000',
+        ibsMunicipalAmount: '0.00',
+        cbsRate: '0.9000',
+        cbsAmount: '9.00',
+      },
+    });
+    expect(ibsCbs(head + standard()).calculation).not.toHaveProperty('governmentPurchase');
+  });
+
+  it('reads a credit reversal (gEstornoCred), with or without dPerda', () => {
+    const reversal = '<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>9.00</vCBSEstCred><dPerda>2027-01-31</dPerda></gEstornoCred>';
+
+    expect(ibsCbs(head + standard() + reversal).creditReversal).toEqual({
+      ibsAmount: '1.00',
+      cbsAmount: '9.00',
+      lossDate: '2027-01-31',
+    });
+    expect(ibsCbs(head + reversal.replace('<dPerda>2027-01-31</dPerda>', '')).creditReversal).toEqual({
+      ibsAmount: '1.00',
+      cbsAmount: '9.00',
+    });
+    expect(ibsCbs(head).creditReversal).toBeUndefined();
+  });
+
+  it('rejects a malformed dPerda', () => {
+    const reversal = '<gEstornoCred><vIBSEstCred>1.00</vIBSEstCred><vCBSEstCred>9.00</vCBSEstCred><dPerda>31/01/2027</dPerda></gEstornoCred>';
+
+    expect(invalidPath(() => ibsCbs(head + reversal))).toBe('IBSCBS/gEstornoCred/dPerda');
+  });
+
+  it('reads the presumed credit of the operation (gCredPresOper)', () => {
+    const credit =
+      '<gCredPresOper><vBCCredPres>500.00</vBCCredPres><cCredPres>04</cCredPres><xDecPag>Pagamento ao fornecedor declarado</xDecPag>' +
+      '<gIBSCredPres><pCredPres>1.0000</pCredPres><vCredPres>5.00</vCredPres></gIBSCredPres>' +
+      '<gCBSCredPres><pCredPres>2.0000</pCredPres><vCredPresCondSus>10.00</vCredPresCondSus></gCBSCredPres></gCredPresOper>';
+
+    expect(ibsCbs(head + standard() + credit).presumedCredit).toEqual({
+      kind: 'operation',
+      baseAmount: '500.00',
+      code: '04',
+      paymentStatement: 'Pagamento ao fornecedor declarado',
+      ibs: { rate: '1.0000', amount: '5.00' },
+      cbs: { rate: '2.0000', suspendedAmount: '10.00' },
+    });
+  });
+
+  it('reads the Zona Franca de Manaus presumed credit (gCredPresIBSZFM)', () => {
+    const zfm = '<gCredPresIBSZFM><competApur>2027-01</competApur><tpCredPresIBSZFM>2</tpCredPresIBSZFM><vCredPresIBSZFM>75.00</vCredPresIBSZFM></gCredPresIBSZFM>';
+
+    expect(ibsCbs(head + zfm).presumedCredit).toEqual({
+      kind: 'freeTradeZone',
+      period: '2027-01',
+      classification: '2',
+      amount: '75.00',
+    });
+  });
+
+  it('rejects both presumed credit groups at once', () => {
+    const operation = '<gCredPresOper><vBCCredPres>500.00</vBCCredPres><cCredPres>04</cCredPres></gCredPresOper>';
+    const zfm = '<gCredPresIBSZFM><competApur>2027-01</competApur><tpCredPresIBSZFM>2</tpCredPresIBSZFM><vCredPresIBSZFM>75.00</vCredPresIBSZFM></gCredPresIBSZFM>';
+
+    expect(invalidPath(() => ibsCbs(head + operation + zfm))).toBe('IBSCBS');
+  });
+
+  it('requires exactly one of vCredPres and vCredPresCondSus in a presumed credit share', () => {
+    const share = (inner: string) =>
+      `${head}<gCredPresOper><vBCCredPres>500.00</vBCCredPres><cCredPres>04</cCredPres><gIBSCredPres><pCredPres>1.0000</pCredPres>${inner}</gIBSCredPres></gCredPresOper>`;
+
+    expect(invalidPath(() => ibsCbs(share('<vCredPres>5.00</vCredPres><vCredPresCondSus>5.00</vCredPresCondSus>')))).toBe(
+      'IBSCBS/gCredPresOper/gIBSCredPres',
+    );
+    expect(invalidPath(() => ibsCbs(share('')))).toBe('IBSCBS/gCredPresOper/gIBSCredPres');
+  });
+
   it('rejects more than one calculation group', () => {
     const transfer = '<gTransfCred><vIBS>3.00</vIBS><vCBS>4.00</vCBS></gTransfCred>';
 

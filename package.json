@@ -1,6 +1,6 @@
 {
   "name": "nfe-reader",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Read Brazilian NF-e (modelo 55) XML into a typed object, including the IBS/CBS tax reform fields. Runs in the browser and Node.",
   "keywords": [

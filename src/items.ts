@@ -1,6 +1,7 @@
 import { prune, type XmlElement } from './element.js';
 import { NfeParseError } from './errors.js';
 import { readIbsCbs } from './ibs-cbs.js';
+import { readSelectiveTax } from './selective-tax.js';
 import type { Icms, Ipi, Item, PisCofins } from './types.js';
 
 const MAX_ITEMS = 990;
@@ -9,6 +10,7 @@ const MAX_ITEMS = 990;
 export function readItem(det: XmlElement): Item {
   const prod = det.requireChild('prod');
   const taxes = det.requireChild('imposto');
+  const selectiveTax = taxes.child('IS');
   const ibsCbs = taxes.child('IBSCBS');
   return prune({
     itemNumber: readItemNumber(det),
@@ -30,6 +32,7 @@ export function readItem(det: XmlElement): Item {
       ipi: readIpi(taxes.child('IPI')),
       pis: readPisCofins(taxes.child('PIS'), 'pPIS', 'vPIS'),
       cofins: readPisCofins(taxes.child('COFINS'), 'pCOFINS', 'vCOFINS'),
+      selectiveTax: selectiveTax && readSelectiveTax(selectiveTax),
       ibsCbs: ibsCbs && readIbsCbs(ibsCbs),
     }),
   });

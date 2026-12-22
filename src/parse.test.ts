@@ -225,6 +225,67 @@ describe('parseNfe — Simples Nacional issuer without the regular IBS/CBS regim
   });
 });
 
+describe('parseNfe — Imposto Seletivo (NT 2026.013 layout)', () => {
+  const nfe = parseNfe(fixture('nfe-imposto-seletivo.xml'));
+
+  it('reads the item selective tax', () => {
+    expect(nfe.items[0]?.taxes.selectiveTax).toEqual({
+      cst: '000',
+      classificationCode: '000001',
+      calculation: { baseAmount: '1000.00', rate: '5.0000', amount: '50.00', alcohol: { content: '4.5' } },
+    });
+  });
+
+  it('reads the ISTot total', () => {
+    expect(nfe.totals.selectiveTax).toBe('50.00');
+    expect(nfe.totals.totalWithIbsCbsIs).toBe('1139.00');
+  });
+
+  it('leaves both absent in a document without IS', () => {
+    const other = parseNfe(regimeNormal);
+
+    expect(other.items.map((item) => item.taxes.selectiveTax)).toEqual([undefined, undefined]);
+    expect(other.totals.selectiveTax).toBeUndefined();
+  });
+});
+
+describe('parseNfe — government purchase (gCompraGov)', () => {
+  const keyA = '35261212ABC34501DE35550010000001231123456781';
+  const keyB = '41270298765432000198550010000045671876543214';
+  const withGov = (inner: string) =>
+    edit(regimeNormal, '<verProc>nfe-reader-fixture</verProc>', `<verProc>nfe-reader-fixture</verProc><gCompraGov>${inner}</gCompraGov>`);
+
+  it('reads the group with its earlier document keys', () => {
+    const nfe = parseNfe(withGov(`<tpEnteGov>4</tpEnteGov><pRedutor>10.0000</pRedutor><tpOperGov>1</tpOperGov><refDFeAnt>${keyA}</refDFeAnt><refDFeAnt>${keyB}</refDFeAnt>`));
+
+    expect(nfe.governmentPurchase).toEqual({
+      entityType: '4',
+      rateReduction: '10.0000',
+      operationType: '1',
+      previousDocumentKeys: [keyA, keyB],
+    });
+  });
+
+  it('returns an empty key list when there is no refDFeAnt', () => {
+    const nfe = parseNfe(withGov('<tpEnteGov>1</tpEnteGov><pRedutor>0.0000</pRedutor><tpOperGov>3</tpOperGov>'));
+
+    expect(nfe.governmentPurchase?.previousDocumentKeys).toEqual([]);
+  });
+
+  it('is absent from an ordinary NF-e', () => {
+    expect(parseNfe(regimeNormal).governmentPurchase).toBeUndefined();
+  });
+
+  it('rejects a malformed earlier document key', () => {
+    const error = expectCode(
+      () => parseNfe(withGov('<tpEnteGov>4</tpEnteGov><pRedutor>10.0000</pRedutor><tpOperGov>1</tpOperGov><refDFeAnt>123</refDFeAnt>')),
+      'INVALID_NFE',
+    );
+
+    expect(error.path).toBe('nfeProc/NFe/infNFe/ide/gCompraGov/refDFeAnt');
+  });
+});
+
 describe('parseNfe — NF-e issued before the tax reform', () => {
   const legacy = regimeNormal
     .replace(/<IBSCBS>[\s\S]*?<\/IBSCBS>/g, '')

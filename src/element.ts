@@ -77,12 +77,15 @@ export class XmlElement {
   /** Text of a child element that may appear at most once; `''` for an empty element. */
   text(name: string): string | undefined {
     const value = this.#single(name);
-    if (value === undefined || typeof value === 'string') return value;
-    if (isXmlObject(value) && childKeys(value).length === 0) {
-      const text = value[TEXT_KEY];
-      return typeof text === 'string' ? text : '';
-    }
-    throw this.invalid(name, `Expected <${name}> to contain text, found child elements.`);
+    return value === undefined ? undefined : this.#textOf(name, value);
+  }
+
+  /** Text of a child element that may repeat, in document order. */
+  texts(name: string): string[] {
+    const value = this.#raw(name);
+    if (value === undefined) return [];
+    const list: unknown[] = Array.isArray(value) ? value : [value];
+    return list.map((item) => this.#textOf(name, item));
   }
 
   /** Like {@link text}, but an empty element counts as absent. */
@@ -176,6 +179,15 @@ export class XmlElement {
       throw this.invalid(name, `<${name}> appears ${value.length} times in <${this.#name}>, but the layout allows only one.`);
     }
     return value;
+  }
+
+  #textOf(name: string, value: unknown): string {
+    if (typeof value === 'string') return value;
+    if (isXmlObject(value) && childKeys(value).length === 0) {
+      const text = value[TEXT_KEY];
+      return typeof text === 'string' ? text : '';
+    }
+    throw this.invalid(name, `Expected <${name}> to contain text, found child elements.`);
   }
 
   #missing(name: string): NfeParseError {
