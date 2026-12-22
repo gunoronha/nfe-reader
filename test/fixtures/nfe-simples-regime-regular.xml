@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  SYNTHETIC FIXTURE. Every company, number and value here is fictitious, the rates are illustrative
+  and there is no signature or authorization protocol (root <NFe>).
+  Simples Nacional issuer (CRT=1) that opted for the regular IBS/CBS regime: tpRegimeIBSCBS=1
+  (NT 2026.005 v1.01). It fills gIBSCBS like a regular-regime issuer and has no PIS/COFINS (2027).
+-->
+<NFe xmlns="http://www.portalfiscal.inf.br/nfe">
+  <infNFe Id="NFe41270298765432000198550010000045671876543214" versao="4.00">
+    <ide>
+      <cUF>41</cUF>
+      <cNF>87654321</cNF>
+      <natOp>VENDA DE PRODUCAO DO ESTABELECIMENTO</natOp>
+      <mod>55</mod>
+      <serie>1</serie>
+      <nNF>4567</nNF>
+      <dhEmi>2027-02-10T09:15:00-03:00</dhEmi>
+      <tpNF>1</tpNF>
+      <idDest>2</idDest>
+      <cMunFG>4106902</cMunFG>
+      <tpImp>1</tpImp>
+      <tpEmis>1</tpEmis>
+      <cDV>4</cDV>
+      <tpAmb>2</tpAmb>
+      <finNFe>1</finNFe>
+      <indFinal>0</indFinal>
+      <indPres>9</indPres>
+      <procEmi>0</procEmi>
+      <verProc>nfe-reader-fixture</verProc>
+    </ide>
+    <emit>
+      <CNPJ>98765432000198</CNPJ>
+      <xNome>MICROEMPRESA FICTICIA LTDA</xNome>
+      <enderEmit>
+        <xLgr>RUA DE EXEMPLO</xLgr>
+        <nro>10</nro>
+        <xBairro>CENTRO</xBairro>
+        <cMun>4106902</cMun>
+        <xMun>CURITIBA</xMun>
+        <UF>PR</UF>
+        <CEP>80000000</CEP>
+      </enderEmit>
+      <IE>2222222222</IE>
+      <CRT>1</CRT>
+      <tpRegimeIBSCBS>1</tpRegimeIBSCBS>
+    </emit>
+    <dest>
+      <CNPJ>12345678000195</CNPJ>
+      <xNome>COMPRADOR FICTICIO LTDA</xNome>
+      <enderDest>
+        <xLgr>AVENIDA FICTICIA</xLgr>
+        <nro>200</nro>
+        <xBairro>BAIRRO DE TESTE</xBairro>
+        <cMun>3550308</cMun>
+        <xMun>SAO PAULO</xMun>
+        <UF>SP</UF>
+      </enderDest>
+      <indIEDest>1</indIEDest>
+      <IE>9999999999</IE>
+    </dest>
+    <det nItem="1">
+      <prod>
+        <cProd>MP-10</cProd>
+        <cEAN>SEM GTIN</cEAN>
+        <xProd>MATERIA-PRIMA FICTICIA</xProd>
+        <NCM>39011010</NCM>
+        <CFOP>6101</CFOP>
+        <uCom>KG</uCom>
+        <qCom>100.0000</qCom>
+        <vUnCom>12.5000000000</vUnCom>
+        <vProd>1250.00</vProd>
+        <cEANTrib>SEM GTIN</cEANTrib>
+        <uTrib>KG</uTrib>
+        <qTrib>100.0000</qTrib>
+        <vUnTrib>12.5000000000</vUnTrib>
+        <indTot>1</indTot>
+        <cAtivSN>01</cAtivSN>
+      </prod>
+      <imposto>
+        <ICMS>
+          <ICMSSN101>
+            <orig>0</orig>
+            <CSOSN>101</CSOSN>
+            <pCredSN>2.5600</pCredSN>
+            <vCredICMSSN>32.00</vCredICMSSN>
+          </ICMSSN101>
+        </ICMS>
+        <IBSCBS>
+          <CST>000</CST>
+          <cClassTrib>000001</cClassTrib>
+          <gIBSCBS>
+            <vBC>1250.00</vBC>
+            <gIBSUF>
+              <pIBSUF>0.0500</pIBSUF>
+              <vIBSUF>0.63</vIBSUF>
+            </gIBSUF>
+            <gIBSMun>
+              <pIBSMun>0.0500</pIBSMun>
+              <vIBSMun>0.63</vIBSMun>
+            </gIBSMun>
+            <vIBS>1.26</vIBS>
+            <gCBS>
+              <pCBS>8.8000</pCBS>
+              <vCBS>110.00</vCBS>
+            </gCBS>
+          </gIBSCBS>
+        </IBSCBS>
+      </imposto>
+    </det>
+    <total>
+      <ICMSTot>
+        <vBC>0.00</vBC>
+        <vICMS>0.00</vICMS>
+        <vICMSDeson>0.00</vICMSDeson>
+        <vFCP>0.00</vFCP>
+        <vBCST>0.00</vBCST>
+        <vST>0.00</vST>
+        <vFCPST>0.00</vFCPST>
+        <vFCPSTRet>0.00</vFCPSTRet>
+        <vProd>1250.00</vProd>
+        <vFrete>0.00</vFrete>
+        <vSeg>0.00</vSeg>
+        <vDesc>0.00</vDesc>
+        <vII>0.00</vII>
+        <vIPI>0.00</vIPI>
+        <vIPIDevol>0.00</vIPIDevol>
+        <vPIS>0.00</vPIS>
+        <vCOFINS>0.00</vCOFINS>
+        <vOutro>0.00</vOutro>
+        <vNF>1250.00</vNF>
+      </ICMSTot>
+      <IBSCBSTot>
+        <vBCIBSCBS>1250.00</vBCIBSCBS>
+        <gIBS>
+          <gIBSUF>
+            <vDif>0.00</vDif>
+            <vDevTrib>0.00</vDevTrib>
+            <vIBSUF>0.63</vIBSUF>
+          </gIBSUF>
+          <gIBSMun>
+            <vDif>0.00</vDif>
+            <vDevTrib>0.00</vDevTrib>
+            <vIBSMun>0.63</vIBSMun>
+          </gIBSMun>
+          <vIBS>1.26</vIBS>
+          <vCredPres>0.00</vCredPres>
+          <vCredPresCondSus>0.00</vCredPresCondSus>
+        </gIBS>
+        <gCBS>
+          <vDif>0.00</vDif>
+          <vDevTrib>0.00</vDevTrib>
+          <vCBS>110.00</vCBS>
+          <vCredPres>0.00</vCredPres>
+          <vCredPresCondSus>0.00</vCredPresCondSus>
+        </gCBS>
+      </IBSCBSTot>
+      <vNFTot>1361.26</vNFTot>
+    </total>
+    <transp>
+      <modFrete>0</modFrete>
+    </transp>
+    <pag>
+      <detPag>
+        <tPag>15</tPag>
+        <vPag>1361.26</vPag>
+      </detPag>
+    </pag>
+  </infNFe>
+</NFe>

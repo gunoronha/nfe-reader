@@ -1,0 +1,33 @@
+export { NfeParseError, type NfeParseErrorCode } from './errors.js';
+export { parseNfe, type ParseNfeOptions } from './parse.js';
+export type {
+  Address,
+  AuthorizationProtocol,
+  BrazilianTaxId,
+  Decimal,
+  IbsCbs,
+  IbsCbsCalculation,
+  IbsCbsCompetenceAdjustment,
+  IbsCbsCreditTransfer,
+  IbsCbsMonophasic,
+  IbsCbsRegimeType,
+  IbsCbsRegularTaxation,
+  IbsCbsShare,
+  IbsCbsSimplesNacional,
+  IbsCbsStandard,
+  IbsCbsTotalShare,
+  IbsCbsTotals,
+  Icms,
+  IcmsTotals,
+  Ipi,
+  Issuer,
+  Item,
+  ItemTaxes,
+  Nfe,
+  PisCofins,
+  Recipient,
+  RecipientTaxId,
+  TaxRegimeCode,
+  Totals,
+} from './types.js';
+export { DEFAULT_MAX_BYTES } from './xml.js';
