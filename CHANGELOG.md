@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-22
+
+### Added
+
+- `parseNfse`: NFS-e Nacional (root `<NFSe>`, leiaute 1.02): identification, issuer, provider with its
+  Simples Nacional status (`opSimpNac`, `regApTribSN`, `regEspTrib`), taker, service codes, amounts,
+  IBS/CBS declared in the DPS and calculated by the national system. Also reads `regApIBSCBSSN`
+  (announced by NT SE/CGNFS-e 009) when present.
+- `parseDocument`: reads either an NF-e or an NFS-e and returns `{ kind, nfe | nfse }`.
+- Error codes `NOT_NFSE` and `UNSUPPORTED_DOCUMENT`.
+
 ## [0.2.0] - 2026-12-22
 
 ### Added
