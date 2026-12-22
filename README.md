@@ -1,5 +1,9 @@
 # nfe-reader
 
+[![npm](https://img.shields.io/npm/v/nfe-reader)](https://www.npmjs.com/package/nfe-reader)
+[![CI](https://github.com/gunoronha/nfe-reader/actions/workflows/ci.yml/badge.svg)](https://github.com/gunoronha/nfe-reader/actions/workflows/ci.yml)
+[![license](https://img.shields.io/npm/l/nfe-reader)](LICENSE)
+
 **Read Brazilian NF-e (modelo 55) XML into a typed object, including the IBS/CBS fields of the tax reform.**
 
 `nfe-reader` is one function: give it the XML of an NF-e and get back a plain, fully typed object.
@@ -31,7 +35,7 @@ nfe.totals.ibsCbs?.cbs?.amount; // '110.00'  -> <IBSCBSTot><gCBS><vCBS>
 nfe.totals.totalWithIbsCbsIs;   // '1361.26' -> <vNFTot>
 ```
 
-> Status: **0.1, early.** The tax reform layout is still changing; see [Sources](#sources) for the
+> Status: **0.2, early.** The tax reform layout is still changing; see [Sources](#sources) for the
 > exact technical notes this version follows.
 
 ## Why

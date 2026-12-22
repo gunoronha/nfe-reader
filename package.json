@@ -1,7 +1,6 @@
 {
   "name": "nfe-reader",
   "version": "0.2.0",
-  "private": true,
   "description": "Read Brazilian NF-e (modelo 55) XML into a typed object, including the IBS/CBS tax reform fields. Runs in the browser and Node.",
   "keywords": [
     "nfe",
@@ -17,6 +16,14 @@
   ],
   "license": "MIT",
   "author": "Gustavo Noronha",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gunoronha/nfe-reader.git"
+  },
+  "homepage": "https://github.com/gunoronha/nfe-reader#readme",
+  "bugs": {
+    "url": "https://github.com/gunoronha/nfe-reader/issues"
+  },
   "type": "module",
   "sideEffects": false,
   "exports": {

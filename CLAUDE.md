@@ -39,7 +39,9 @@ test/fixtures/   # SYNTHETIC NF-e files (fictitious data) used by the tests
 - Tag names come from the official technical notes (nfe.fazenda.gov.br). Never guess a tag. Cite the
   NT and field ID in the JSDoc and update the README "Sources" section.
 - Never commit a real NF-e: it carries real companies' tax data. Fixtures are synthetic.
-- The repository is private for now and `package.json` has `"private": true` so it cannot be
-  published by accident. Remove it only when the project goes open source.
+- The repository is public and the package is published on npm as `nfe-reader`. The closed product
+  built on it (a page in its own private repo) must never be added here.
+- Release: bump the version, date the CHANGELOG entry, commit, tag `vX.Y.Z`, push, then
+  `npm publish` (its `prepublishOnly` runs typecheck, tests and build).
 - Bump `version` in `package.json` and update `CHANGELOG.md` on every release
   (patch for fixes, minor for new fields).
